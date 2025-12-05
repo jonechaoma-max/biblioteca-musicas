@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Admin - Biblioteca de Músicas</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main class="container">
+  <header class="hero">
+    <h1>Painel Admin</h1>
+    <p class="muted">Protegido por senha simples (.env)</p>
+  </header>
+
+  <section class="panel">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="password" id="password" placeholder="Senha do Admin" />
+      <button class="btn" type="submit">Entrar</button>
+      <div id="loginStatus" class="muted"></div>
+    </form>
+  </section>
+
+  <section id="adminArea" style="display:none;">
+    <section class="panel">
+      <h2>Enviar Música (Admin)</h2>
+      <form id="uploadFormAdmin">
+        <input type="text" name="titulo" id="tituloAdmin" placeholder="Título (opcional)" />
+        <input type="file" id="fileAdmin" name="musica" accept="audio/*" required />
+        <button class="btn" type="submit">Enviar</button>
+        <div id="uploadStatusAdmin" class="muted"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Lista de músicas</h2>
+      <div id="adminSongList">Carregando...</div>
+    </section>
+  </section>
+</main>
+
+<script>
+// login
+document.getElementById('loginForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const pw = document.getElementById('password').value;
+  const res = await fetch('/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw})});
+  const j = await res.json();
+  if(j.success){
+    document.getElementById('loginStatus').textContent = 'Logado';
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('adminArea').style.display = 'block';
+    loadAdminSongs();
+  } else {
+    document.getElementById('loginStatus').textContent = 'Senha inválida';
+  }
+});
+
+// admin upload
+document.getElementById('uploadFormAdmin').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const file = document.getElementById('fileAdmin').files[0];
+  const titulo = document.getElementById('tituloAdmin').value;
+  if(!file) return alert('Selecione um arquivo');
+  const fd = new FormData();
+  fd.append('musica', file);
+  fd.append('titulo', titulo);
+  const res = await fetch('/upload',{method:'POST',body:fd});
+  const j = await res.json();
+  document.getElementById('uploadStatusAdmin').textContent = j.success ? 'Upload OK' : 'Erro';
+  loadAdminSongs();
+});
+
+async function loadAdminSongs(){
+  const res = await fetch('/api/musicas');
+  const list = await res.json();
+  const el = document.getElementById('adminSongList');
+  if(!list.length) el.innerHTML = '<div class="muted">Nenhuma música</div>';
+  else {
+    el.innerHTML = list.map(s=>`
+      <div class="song">
+        <div>
+          <strong>${s.titulo}</strong><br><small class="muted">${s.data_upload}</small>
+        </div>
+        <div>
+          <a class="btn small" href="/uploads/${encodeURIComponent(s.arquivo)}" target="_blank">Play</a>
+          <a class="btn small" href="/download/${s.id}">⬇ Download</a>
+          <button class="btn small danger" onclick="deleteSong(${s.id})">Excluir</button>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+async function deleteSong(id){
+  if(!confirm('Deseja excluir?')) return;
+  const res = await fetch('/api/delete/'+id, { method:'DELETE' });
+  const j = await res.json();
+  if(j.success) loadAdminSongs(); else alert('Erro');
+}
+</script>
+</body>
+</html>

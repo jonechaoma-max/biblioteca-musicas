@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>TrendyBeatz - Biblioteca de Músicas</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main class="container">
+  <header class="hero">
+    <h1>TrendyBeatz - Biblioteca de Músicas</h1>
+    <p class="muted">Envie, ouça e baixe músicas livres.</p>
+  </header>
+
+  <section class="upload panel">
+    <h2>Enviar Música</h2>
+    <form id="uploadForm">
+      <input type="text" name="titulo" id="titulo" placeholder="Título (opcional)" />
+      <input type="file" id="file" name="musica" accept="audio/*" required />
+      <button class="btn" type="submit">Enviar</button>
+      <div id="uploadStatus" class="muted"></div>
+    </form>
+  </section>
+
+  <section class="songs panel">
+    <h2>Disponíveis</h2>
+    <div id="songList">Carregando...</div>
+  </section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
